@@ -1,0 +1,46 @@
+{% extends 'playground/base.html' %}
+
+{% block title %}Order Service - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card shadow-lg p-4">
+            <h2 class="mb-4 text-center">
+                <i class="fas fa-concierge-bell"></i> Order Service
+            </h2>
+            <div class="alert alert-info">
+                <strong>Booking #{{ booking.id }}</strong><br>
+                Room: {{ booking.room.room_number }}<br>
+                Dates: {{ booking.check_in|date:"d M" }} - {{ booking.check_out|date:"d M, Y" }}
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Select Service</label>
+                    {{ form.service }}
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Quantity</label>
+                    {{ form.quantity }}
+                </div>
+                
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    {{ form.errors }}
+                </div>
+                {% endif %}
+                
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-success btn-lg">
+                        <i class="fas fa-check"></i> Order Service
+                    </button>
+                    <a href="{% url 'booking_detail' booking.id %}" class="btn btn-secondary btn-lg">
+                        <i class="fas fa-times"></i> Cancel
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

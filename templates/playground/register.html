@@ -1,0 +1,72 @@
+{% extends 'playground/base.html' %}
+
+{% block title %}Register - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-8">
+        <div class="card p-5 shadow-lg">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-plus display-1 text-success"></i>
+                <h2 class="mt-3">Create Account</h2>
+                <p class="text-muted">Join us today!</p>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Username</label>
+                        {{ form.username }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email</label>
+                        {{ form.email }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Password</label>
+                        {{ form.password1 }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Confirm Password</label>
+                        {{ form.password2 }}
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Phone</label>
+                        {{ form.phone }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">CNIC</label>
+                        {{ form.cnic }}
+                    </div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Address</label>
+                    {{ form.address }}
+                </div>
+                
+                {% if form.errors %}
+                <div class="alert alert-danger">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <p>{{ field.label }}: {{ error }}</p>
+                        {% endfor %}
+                    {% endfor %}
+                </div>
+                {% endif %}
+                
+                <button type="submit" class="btn btn-success btn-lg w-100 mb-3">
+                    <i class="fas fa-user-plus"></i> Register
+                </button>
+            </form>
+            <hr>
+            <p class="text-center mb-0">
+                Already have an account? <a href="{% url 'login' %}" class="text-decoration-none"><strong>Login here</strong></a>
+            </p>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'playground/base.html' %}
+
+{% block title %}Booking Details - Hotel Management{% endblock %}
+
+{% block content %}
+<div class="row">
+    <div class="col-md-8">
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-primary text-white">
+                <h4 class="mb-0"><i class="fas fa-info-circle"></i> Booking Details #{{ booking.id }}</h4>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <strong><i class="fas fa-user"></i> Customer:</strong><br>
+                        {{ booking.customer.user.username }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong><i class="fas fa-door-open"></i> Room:</strong><br>
+                        {{ booking.room.room_number }} ({{ booking.room.get_room_type_display }})
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong><i class="fas fa-calendar-alt"></i> Check-In:</strong><br>
+                        {{ booking.check_in|date:"l, F d, Y" }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong><i class="fas fa-calendar-alt"></i> Check-Out:</strong><br>
+                        {{ booking.check_out|date:"l, F d, Y" }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong><i class="fas fa-moon"></i> Total Nights:</strong><br>
+                        {{ booking.calculate_nights }} nights
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong><i class="fas fa-money-bill-wave"></i> Room Price:</strong><br>
+                        Rs. {{ booking.total_price }}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong><i class="fas fa-info-circle"></i> Status:</strong><br>
+                        {% if booking.status == 'Pending' %}
+                            <span class="badge bg-warning">{{ booking.status }}</span>
+                        {% elif booking.status == 'Confirmed' %}
+                            <span class="badge bg-success">{{ booking.status }}</span>
+                        {% elif booking.status == 'Cancelled' %}
+                            <span class="badge bg-danger">{{ booking.status }}</span>
+                        {% else %}
+                            <span class="badge bg-info">{{ booking.status }}</span>
+                        {% endif %}
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <strong><i class="fas fa-clock"></i> Booked On:</strong><br>
+                        {{ booking.created_at|date:"d M, Y H:i" }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Service Orders -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-success text-white d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="fas fa-concierge-bell"></i> Ordered Services</h5>
+                {% if booking.status != 'Cancelled' and booking.status != 'Checked-Out' %}
+                <a href="{% url 'order_service' booking.id %}" class="btn btn-light btn-sm">
+                    <i class="fas fa-plus"></i> Add Service
+                </a>
+                {% endif %}
+            </div>
+            <div class="card-body">
+                {% if service_orders %}
+                <div class="table-responsive">
+                    <table class="table table-sm">
+                        <thead>
+                            <tr>
+                                <th>Service</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Price</th>
+                                <th>Total</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for order in service_orders %}
+                            <tr>
+                                <td>{{ order.service.name }}</td>
+                                <td><span class="badge bg-info">{{ order.service.get_category_display }}</span></td>
+                                <td>{{ order.quantity }}</td>
+                                <td>Rs. {{ order.service.price }}</td>
+                                <td><strong>Rs. {{ order.get_total_price }}</strong></td>
+                                <td>
+                                    {% if order.order_status == 'Completed' %}
+                                        <span class="badge bg-success">{{ order.order_status }}</span>
+                                    {% elif order.order_status == 'Pending' %}
+                                        <span class="badge bg-warning">{{ order.order_status }}</span>
+                                    {% else %}
+                                        <span class="badge bg-secondary">{{ order.order_status }}</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if order.order_status == 'Pending' %}
+                                    <a href="{% url 'cancel_service_order' order.id %}" class="btn btn-sm btn-danger">
+                                        <i class="fas fa-times"></i>
+                                    </a>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="text-center text-muted py-3">
+                    <i class="fas fa-info-circle"></i> No services ordered yet
+                </p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <!-- Summary Card -->
+        <div class="card shadow-sm mb-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-calculator"></i> Summary</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Room Charges:</span>
+                    <strong>Rs. {{ booking.total_price }}</strong>
+                </div>
+                <div class="d-flex justify-content-between mb-2">
+                    <span>Service Charges:</span>
+                    <strong>Rs. {{ total_service_cost }}</strong>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between">
+                    <strong>Grand Total:</strong>
+                    <strong class="text-success">Rs. {{ booking.total_price|add:total_service_cost }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions Card -->
+        <div class="card shadow-sm">
+            <div class="card-header bg-warning">
+                <h5 class="mb-0"><i class="fas fa-cog"></i> Actions</h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if booking.status == 'Pending' or booking.status == 'Confirmed' %}
+                    <a href="{% url 'cancel_booking' booking.id %}" class="btn btn-danger">
+                        <i class="fas fa-times-circle"></i> Cancel Booking
+                    </a>
+                    {% endif %}
+                    <a href="{% url 'booking_list' %}" class="btn btn-secondary">
+                        <i class="fas fa-arrow-left"></i> Back to Bookings
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
